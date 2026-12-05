@@ -45,8 +45,8 @@ class SQLite3::Connection < DB::Connection
   def initialize(options : ::DB::Connection::Options, sqlite3_options : Options)
     super(options)
     check LibSQLite3.open_v2(sqlite3_options.filename, out @db, (Flag::READWRITE | Flag::CREATE), nil)
-    # 2 means 2 arguments; 1 is the code for UTF-8
-    check LibSQLite3.create_function(@db, "regexp", 2, 1, nil, SQLite3::REGEXP_FN, nil, nil)
+    # 2 means 2 arguments; 1 is the code for UTF-8; 0x800 is SQLITE_DETERMINISTIC
+    check LibSQLite3.create_function(@db, "regexp", 2, 1 | 0x800, nil, SQLite3::REGEXP_FN, nil, nil)
 
     if pragma_statement = sqlite3_options.pragma_statement
       check LibSQLite3.exec(@db, pragma_statement, nil, nil, nil)
